@@ -126,7 +126,7 @@ export default function GroupPage() {
       </Block>
 
       <div className="grid gap-2">
-        <Btn look="plain" onClick={() => router.push("/comecar")}>Criar ou entrar em outro grupo</Btn>
+        <Btn look="plain" onClick={() => { pickGroup(group.id); router.push("/comecar"); }}>Criar ou entrar em outro grupo</Btn>
         <Btn look="quiet" onClick={() => setOpen({ what: "leave" })}>Sair do grupo</Btn>
       </div>
 

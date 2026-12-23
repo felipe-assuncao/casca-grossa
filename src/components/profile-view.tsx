@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { plural, shortDay, streakUnit } from "@/lib/format";
+import { freqLabel, plural, shortDay, streakUnit } from "@/lib/format";
 import { stageOf } from "@/lib/journey";
 import type { FriendHabit, PublicProfile } from "@/lib/types";
 import { useApp } from "./app-data";
 import { Stairs } from "./art";
+import { Calendar } from "./calendar";
 import { Avatar, HabitIcon, Icon, Sheet, usePhotoUrl } from "./ui";
 
 /** Nome ou foto que leva ao perfil da pessoa. */
@@ -18,6 +19,7 @@ export function PersonLink({ id, className, label, children }: { id: string; cla
 /** O mesmo perfil para você e para os amigos. `onHabit` só existe no seu. */
 export function ProfileView({ profile: p, action, onHabit }: { profile: PublicProfile; action?: React.ReactNode; onHabit?: (h: FriendHabit) => void }) {
   const stage = stageOf(p.days);
+  const [open, setOpen] = useState<FriendHabit | null>(null);
   const best = Math.max(0, ...p.habits.filter((h) => h.freq !== "weekly").map((h) => h.best));
   return (
     <>
@@ -59,11 +61,16 @@ export function ProfileView({ profile: p, action, onHabit }: { profile: PublicPr
                 </>
               );
               const cls = "flex min-h-16 w-full items-center gap-3 py-2 text-left";
-              return <li key={h.id}>{onHabit ? <button type="button" className={cls} onClick={() => onHabit(h)}>{inner}<span className="text-soft"><Icon name="chevron" size={18} /></span></button> : <div className={cls}>{inner}</div>}</li>;
+              return <li key={h.id}><button type="button" className={cls} onClick={() => (onHabit ?? setOpen)(h)}>{inner}<span className="text-soft"><Icon name="chevron" size={18} /></span></button></li>;
             })}
           </ul>
         )}
       </section>
+
+      <details className="mb-8">
+        <summary className="flex min-h-11 items-center gap-1 font-display text-2xl"><span className="turn transition-transform"><Icon name="chevron" size={20} /></span>Calendário geral</summary>
+        <div className="pt-2"><Calendar person={p.id} /></div>
+      </details>
 
       {p.photos.length > 0 && (
         <section className="mb-8">
@@ -71,7 +78,32 @@ export function ProfileView({ profile: p, action, onHabit }: { profile: PublicPr
           <ul className="grid grid-cols-3 gap-1">{p.photos.map((x) => <li key={x.id}><Thumb photo={x} /></li>)}</ul>
         </section>
       )}
+      {open && <FriendHabitSheet person={p} habit={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+export function HabitNumbers({ habit: h, done }: { habit: Pick<FriendHabit, "freq" | "streak" | "best">; done?: number }) {
+  const items: [string, number, string][] = [["Sequência", h.streak, streakUnit(h, h.streak)], ["Recorde", h.best, streakUnit(h, h.best)]];
+  if (done !== undefined) items.push(["Total", done, done === 1 ? "vez" : "vezes"]);
+  return (
+    <dl className="mb-4 flex gap-2">
+      {items.map(([k, v, unit]) => (
+        <div key={k} className="min-w-0 flex-1 rounded-xl bg-bg p-3"><dt className="text-sm text-soft">{k}</dt><dd className="font-display text-3xl">{v} <span className="text-base">{unit}</span></dd></div>
+      ))}
+    </dl>
+  );
+}
+
+/** Um hábito de um amigo: números e, se ele deixa, os dias. */
+function FriendHabitSheet({ person, habit: h, onClose }: { person: PublicProfile; habit: FriendHabit; onClose: () => void }) {
+  return (
+    <Sheet title={h.name} onClose={onClose}>
+      <p className="mb-4 text-soft">{person.nickname} · {h.kind === "avoid_discreet" ? "" : `${freqLabel(h)}, `}desde {shortDay(h.since)}</p>
+      <HabitNumbers habit={h} done={h.kind === "avoid_discreet" ? undefined : h.done} />
+      {h.calendar ? <Calendar person={person.id} habit={h} className="bg-bg" />
+        : <p className="rounded-xl bg-bg p-4 text-soft">{person.nickname} mostra só a sequência deste hábito.</p>}
+    </Sheet>
   );
 }
 

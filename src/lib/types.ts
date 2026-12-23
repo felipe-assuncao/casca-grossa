@@ -32,12 +32,11 @@ export type FeedEntry = {
 };
 
 export type RankRow = { user_id: string; nickname: string; avatar_path: string | null; points: number; done: number };
-export type StreakRow = {
-  user_id: string; nickname: string; avatar_path: string | null;
-  streak: number; best: number; slips_month: number; stale: boolean;
-};
 
-export type FriendHabit = { id: string; name: string; icon: string; kind: Kind; freq: Freq; personal: boolean; streak: number; best: number; done: number };
+export type FriendHabit = {
+  id: string; name: string; icon: string; kind: Kind; freq: Freq; personal: boolean; streak: number; best: number; done: number;
+  weekdays: number[] | null; per_week: number | null; since: string; calendar: boolean;
+};
 export type PublicProfile = {
   id: string; nickname: string; avatar_path: string | null; since: string; days: number; done: number;
   weeks: { start: string; done: number }[]; habits: FriendHabit[];

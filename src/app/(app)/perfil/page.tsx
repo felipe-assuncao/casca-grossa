@@ -1,15 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import useSWR from "swr";
 import { useApp, useBoard, useProfile } from "@/components/app-data";
 import { HabitSheet } from "@/components/habit-sheets";
 import { useRefreshAll } from "@/components/log-flow";
 import { ProfileView } from "@/components/profile-view";
 import { forgetDevice, ReminderButton } from "@/components/reminder";
 import { store } from "@/components/session";
-import { Btn, ConfirmSheet, Field, Icon, inputCls, Loading, LoadError, Sheet, useAction } from "@/components/ui";
-import { dayKey, parseDay, plural, todayIn } from "@/lib/format";
+import { Btn, ConfirmSheet, Field, inputCls, Loading, LoadError, Sheet, useAction } from "@/components/ui";
 import { removePhoto, toJpeg, uploadPhoto } from "@/lib/photo";
 import { must, rpc, supabase } from "@/lib/supabase";
 
@@ -26,12 +24,7 @@ export default function ProfilePage() {
       {data ? <ProfileView profile={data} onHabit={(h) => setOpen({ habit: h.id })} action={<Btn look="plain" onClick={() => setOpen("edit")}>Editar</Btn>} />
         : error ? <LoadError retry={() => void mutate()} /> : <Loading />}
 
-      <p className="mb-6 text-sm text-soft">Seus amigos veem este perfil, menos o que estiver como &quot;Só eu&quot;. Toque em um hábito para mudar quem vê.</p>
-      <details className="mb-6">
-        <summary className="flex min-h-11 items-center gap-1 font-semibold"><span className="turn transition-transform"><Icon name="chevron" size={18} /></span>Calendário</summary>
-        <Calendar />
-      </details>
-
+      <p className="mb-6 text-sm text-soft">Seus amigos veem este perfil, menos o que estiver como &quot;Só eu&quot;. Toque em um hábito para ver os dias e mudar quem vê.</p>
       <section className="grid gap-2">
         <h2 className="font-display text-2xl">Ajustes</h2>
         <ReminderButton />
@@ -94,46 +87,6 @@ function EditProfile({ onClose }: { onClose: () => void }) {
         <Btn type="submit" busy={busy}>Salvar</Btn>
       </form>
     </Sheet>
-  );
-}
-
-function Calendar() {
-  const { uid, group } = useApp();
-  const today = todayIn(group.timezone);
-  const [back, setBack] = useState(0);
-  const t = parseDay(today);
-  const first = new Date(t.getFullYear(), t.getMonth() - back, 1, 12);
-  const last = new Date(t.getFullYear(), t.getMonth() - back + 1, 0, 12);
-  const { data } = useSWR(["calendario", uid, dayKey(first)], () =>
-    must<{ day: string; status: string }[]>(supabase.from("entries").select("day,status").eq("user_id", uid).gte("day", dayKey(first)).lte("day", dayKey(last))));
-  const done = new Map<string, number>();
-  data?.forEach((e) => { if (e.status === "done") done.set(e.day, (done.get(e.day) ?? 0) + 1); });
-  const total = [...done.values()].reduce((a, b) => a + b, 0);
-  const arrow = "grid size-11 place-items-center text-soft disabled:opacity-30";
-
-  return (
-    <section className="mt-2 rounded-2xl bg-card p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <button type="button" aria-label="Mês anterior" className={`${arrow} rotate-180`} onClick={() => setBack(back + 1)}><Icon name="chevron" /></button>
-        <h2 className="text-center font-bold first-letter:uppercase">{first.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-          <span className="block text-sm font-normal text-soft">{plural(total, "registro cumprido", "registros cumpridos")}</span></h2>
-        <button type="button" aria-label="Próximo mês" className={arrow} disabled={back === 0} onClick={() => setBack(back - 1)}><Icon name="chevron" /></button>
-      </div>
-      <div className="grid grid-cols-7 gap-1 text-center">
-        {["S", "T", "Q", "Q", "S", "S", "D"].map((d, i) => <span key={i} aria-hidden className="text-sm text-soft">{d}</span>)}
-        {Array.from({ length: last.getDate() }, (_, i) => {
-          const key = dayKey(new Date(first.getFullYear(), first.getMonth(), i + 1, 12));
-          const n = done.get(key) ?? 0;
-          return (
-            <span key={key} aria-label={`Dia ${i + 1}: ${plural(n, "cumprido", "cumpridos")}`} role="img"
-              style={i === 0 ? { gridColumnStart: ((first.getDay() + 6) % 7) + 1 } : undefined}
-              className={`grid aspect-square content-center rounded-lg leading-none ${n ? "bg-ink text-bg" : "bg-bg text-soft"} ${key === today ? "outline-2 outline-accent" : ""} ${key > today ? "opacity-40" : ""}`}>
-              <span className="text-sm font-semibold">{i + 1}</span>{n > 0 && <span className="mt-0.5 text-xs font-bold">{n}x</span>}
-            </span>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

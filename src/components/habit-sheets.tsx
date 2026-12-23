@@ -4,8 +4,10 @@ import { useState } from "react";
 import { must, rpc, supabase, UserError } from "@/lib/supabase";
 import { BLANK, TEMPLATES, toRow, type HabitDraft } from "@/lib/templates";
 import type { BoardHabit, Freq, Kind, Visibility } from "@/lib/types";
-import { freqLabel, hhmm, KIND_HELP, KIND_LABEL, plural, streakUnit, VISIBILITY_HELP, VISIBILITY_LABEL, WEEKDAYS } from "@/lib/format";
+import { freqLabel, hhmm, KIND_HELP, KIND_LABEL, plural, VISIBILITY_HELP, VISIBILITY_LABEL, WEEKDAYS } from "@/lib/format";
 import { useApp } from "./app-data";
+import { Calendar } from "./calendar";
+import { HabitNumbers } from "./profile-view";
 import { useRefreshAll } from "./log-flow";
 import { Btn, ConfirmSheet, Field, HabitIcon, Icon, inputCls, Segmented, Sheet, Stepper, useAction, useToast } from "./ui";
 
@@ -146,7 +148,7 @@ export function JoinDiscreetSheet({ habit, onClose }: { habit: BoardHabit; onClo
       <p className="mb-3">Se você participar, o grupo vai ver:</p>
       <ul className="mb-5 grid list-disc gap-1.5 pl-5">
         <li>há quantos dias você está sem cair e seu recorde;</li>
-        <li>quantas vezes você caiu no mês;</li>
+        <li>em que dias você caiu;</li>
         <li>o texto que você escrever quando cair. Ele é obrigatório.</li>
       </ul>
       <p className="mb-5 text-soft">Nunca tem foto. Você pode sair quando quiser, e aí seus textos e números somem para o grupo. Para privacidade total, adicione como um hábito só seu: ele começa escondido.</p>
@@ -162,6 +164,7 @@ export function HabitSheet({ habit, onClose, onPhoto }: { habit: BoardHabit; onC
   const { busy, run } = useAction();
   const refresh = useRefreshAll();
   const toast = useToast();
+  const { uid } = useApp();
   const [confirm, setConfirm] = useState(false);
   const discreet = habit.kind === "avoid_discreet";
 
@@ -179,14 +182,8 @@ export function HabitSheet({ habit, onClose, onPhoto }: { habit: BoardHabit; onC
   return (
     <Sheet title={habit.name} onClose={onClose}>
       <p className="mb-5 text-soft">{KIND_HELP[habit.kind]} {!discreet && `Vale ${freqLabel(habit)}.`}</p>
-      <dl className="mb-6 grid grid-cols-2 gap-2">
-        {[["Sequência", habit.streak], ["Recorde", habit.best]].map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-bg p-3">
-            <dt className="text-sm text-soft">{k}</dt>
-            <dd className="font-display text-3xl">{v} <span className="text-base">{streakUnit(habit, Number(v))}</span></dd>
-          </div>
-        ))}
-      </dl>
+      <HabitNumbers habit={habit} />
+      <div className="mb-6"><Calendar person={uid} habit={habit} className="bg-bg" /></div>
       <div className="grid gap-6">
         {onPhoto && habit.kind === "do_check" && habit.due_today && !habit.entry && <Btn onClick={() => onPhoto("done")}>Marcar com foto</Btn>}
         {onPhoto && habit.kind === "avoid_photo" && habit.entry?.status === "done" && <Btn look="plain" onClick={() => onPhoto("slip")}>Acabei caindo depois</Btn>}

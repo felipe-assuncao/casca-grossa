@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppDataProvider, useBoard } from "@/components/app-data";
 import { PhotoFlow } from "@/components/log-flow";
+import { ReminderInvite } from "@/components/reminder";
 import { Icon, useToast } from "@/components/ui";
 import { photoReady } from "@/lib/format";
 
@@ -15,6 +16,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <AppDataProvider>
       <main className="mx-auto max-w-lg px-4 pt-[calc(20px+env(safe-area-inset-top))] pb-[calc(112px+env(safe-area-inset-bottom))]">{children}</main>
       <TabBar />
+      <ReminderInvite />
     </AppDataProvider>
   );
 }

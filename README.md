@@ -5,10 +5,11 @@ Desafio de hábitos entre amigos: cada pessoa marca o que cumpriu, prova com fot
 **No ar:** [casca-grossa-one.vercel.app](https://casca-grossa-one.vercel.app) · em uso por um grupo real de amigos
 
 <p>
-  <img src="docs/telas/hoje.png" width="24%" alt="Tela Hoje: lista de hábitos do dia">
-  <img src="docs/telas/feed.png" width="24%" alt="Feed do grupo com vídeo do dia e registros">
-  <img src="docs/telas/ranking.png" width="24%" alt="Ranking de pontos do desafio">
-  <img src="docs/telas/perfil.png" width="24%" alt="Perfil com a jornada e as medalhas">
+  <img src="docs/telas/hoje.png" width="19%" alt="Tela Hoje: lista de hábitos do dia">
+  <img src="docs/telas/feed.png" width="19%" alt="Feed do grupo com vídeo do dia e registros">
+  <img src="docs/telas/ranking.png" width="19%" alt="Ranking de pontos do desafio">
+  <img src="docs/telas/perfil.png" width="19%" alt="Perfil com a jornada e as medalhas">
+  <img src="docs/telas/habito.png" width="19%" alt="Calendário de um hábito de um amigo">
 </p>
 
 <sub>Dados fictícios, gerados por `npm run demo`.</sub>
@@ -17,7 +18,8 @@ Desafio de hábitos entre amigos: cada pessoa marca o que cumpriu, prova com fot
 
 - Hábitos de **fazer** (com ou sem foto) e de **evitar**, com frequência diária, por dias da semana ou "X vezes por semana".
 - Câmera dentro do app. O grupo decide se aceita foto da galeria.
-- Feed com reações e comentários, ranking por semana, mês e desafio, e sequências por hábito.
+- Feed com reações e comentários, e ranking por semana, mês e desafio.
+- Perfil de cada amigo com a sequência e o calendário de cada hábito, só do que a pessoa deixa ver.
 - Vídeo do fim do dia, de até 30 segundos, que some depois de 7 dias.
 - Privacidade por hábito: público, só a sequência ou só eu.
 - Lembrete diário por notificação, que só chega se ainda faltar algo.

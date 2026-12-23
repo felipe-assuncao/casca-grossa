@@ -21,7 +21,7 @@ export const VISIBILITY_LABEL: Record<Visibility, string> = {
 };
 export const VISIBILITY_HELP: Record<Visibility, string> = {
   group: "Seus amigos veem. É o padrão.",
-  streak: "Veem os números, mas não as fotos nem os posts.",
+  streak: "Veem os números, mas não os dias, as fotos nem os posts.",
   only_me: "Ninguém vê e não dá pontos.",
 };
 

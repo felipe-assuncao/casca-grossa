@@ -13,7 +13,7 @@ import { Btn, Field, inputCls, Sheet, useAction, useToast } from "./ui";
 /** Atualiza tudo que depende de um registro. */
 export function useRefreshAll() {
   const { mutate } = useSWRConfig();
-  return () => mutate((k) => Array.isArray(k) && ["quadro", "feed", "ranking", "sequencias", "calendario", "perfil", "videos"].includes(k[0]));
+  return () => mutate((k) => Array.isArray(k) && ["quadro", "feed", "ranking", "calendario", "perfil", "videos"].includes(k[0]));
 }
 
 /** Foto → escolher o hábito, se houver mais de um → publicar. */

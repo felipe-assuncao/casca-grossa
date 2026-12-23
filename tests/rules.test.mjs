@@ -189,6 +189,24 @@ test("perfil do amigo: público por padrão, respeita cada privacidade e bloquei
   assert.equal((await ok(ana.rpc("ranking", { p_group: g, p_period: "week" }))).find((x) => x.user_id === bia.uid).points, 1, "pessoal não dá ponto");
 });
 
+test("calendário por hábito: o amigo vê os dias só quando o hábito é público, e quem é de fora não vê nada", async () => {
+  const bike = await habit(bia, { owner_id: bia.uid, name: "Bike", kind: "do_check", timezone: TZ });
+  await ok(bia.rpc("log_entry", { p_habit: bike, p_status: "done" }));
+  const days = (c) => ok(c.from("entries").select("day,status").eq("user_id", bia.uid).eq("habit_id", bike));
+  const flag = async (c) => (await ok(c.rpc("member_profile", { p_user: bia.uid }))).habits.find((h) => h.name === "Bike");
+  assert.equal((await days(ana)).length, 1);
+  assert.equal((await flag(ana)).calendar, true);
+  assert.equal((await days(fora)).length, 0);
+  await ok(bia.rpc("set_visibility", { p_habit: bike, p_visibility: "streak" }));
+  assert.equal((await days(ana)).length, 0, "só a sequência: os dias somem para o amigo");
+  assert.equal((await flag(ana)).calendar, false);
+  assert.equal((await days(bia)).length, 1, "a própria pessoa sempre vê");
+  assert.equal((await flag(bia)).calendar, true);
+  await ok(bia.rpc("set_visibility", { p_habit: bike, p_visibility: "only_me" }));
+  assert.equal(await flag(ana), undefined);
+  assert.equal((await days(ana)).length, 0);
+});
+
 test("hábito pessoal discreto começa privado e o texto nunca aparece", async () => {
   const p = await habit(bia, { owner_id: bia.uid, name: "Segredo", kind: "avoid_discreet", points: 0, timezone: TZ });
   const seen = async () => (await ok(ana.rpc("member_profile", { p_user: bia.uid }))).habits.some((h) => h.name === "Segredo");
