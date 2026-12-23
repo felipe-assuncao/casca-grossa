@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #121110;
+  --card: #1c1a18;
+  --raised: #2c2926;
+  --line: #3d3934;
+  --ink: #f2ece1;
+  --soft: #b1a89c;
+  --accent: #c9291f;
+  --accent-ink: #ffffff;
+  --accent-text: #ff7565;
+  --slip: #e3a585;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9e4da;
+  --card: #f9f6f0;
+  --raised: #dcd5c8;
+  --line: #c6bdae;
+  --ink: #171411;
+  --soft: #574f45;
+  --accent: #b8231a;
+  --accent-ink: #ffffff;
+  --accent-text: #a11c14;
+  --slip: #85401c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-slip: var(--slip);
+  --font-sans: var(--font-barlow);
+  --font-display: var(--font-anton);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; overscroll-behavior-y: none; background: var(--bg); color: var(--ink); min-height: 100dvh; }
+button, a, label, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:not(:disabled), summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+/* abaixo de 16px o iPhone dá zoom ao focar */
+input, textarea, select { font-size: 16px; }
+
+dialog { color: inherit; }
+dialog.sheet {
+  margin: auto auto 0; width: 100%; max-width: 32rem; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border-radius: 22px 22px 0 0; padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+/* título sempre visível ao rolar, com a barrinha de arrastar */
+.sheet-top { position: sticky; top: 0; z-index: 1; background: var(--card); }
+.sheet-top::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+@media (min-width: 640px) {
+  dialog.sheet { margin: auto; border-radius: 22px; }
+  .sheet-top::before { display: none; }
+}
+dialog.full { margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; color: #fff; }
+dialog::backdrop { background: rgb(4 8 16 / 0.66); }
+
+/* Anton só tem um peso e fica melhor em caixa alta, como cartaz de luta */
+@layer components { .font-display { text-transform: uppercase; font-weight: 400; letter-spacing: 0.015em; line-height: 1.12; } }
+/* emojis em preto e branco, para combinar com o resto */
+.mono { filter: grayscale(1) contrast(1.15); }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary .turn { transform: rotate(90deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .done-mark { animation: punch 0.18s ease-out; }
+  dialog.sheet[open] { animation: rise 0.2s ease-out; }
+  .pulse { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  @keyframes punch { from { transform: scale(0.6); } }
+  @keyframes rise { from { transform: translateY(40px); } }
+}
